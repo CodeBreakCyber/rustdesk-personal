@@ -1032,6 +1032,11 @@ pub fn main_start_hotkey() {
     crate::hotkey::start();
 }
 
+/// Whether the hotkey currently keeps the app windows hidden.
+pub fn main_windows_hidden() -> SyncReturn<bool> {
+    SyncReturn(crate::hotkey::windows_hidden())
+}
+
 pub fn main_get_sound_inputs() -> Vec<String> {
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     return get_sound_inputs();

@@ -22,6 +22,18 @@ pub fn start() {
 #[cfg(not(windows))]
 pub fn start() {}
 
+/// True while Ctrl+Alt+R is keeping the windows hidden, so a window created in
+/// the meantime does not pop up on top of the user's work.
+#[cfg(windows)]
+pub fn windows_hidden() -> bool {
+    win::is_hidden()
+}
+
+#[cfg(not(windows))]
+pub fn windows_hidden() -> bool {
+    false
+}
+
 #[cfg(windows)]
 mod win {
     use std::sync::Mutex;
