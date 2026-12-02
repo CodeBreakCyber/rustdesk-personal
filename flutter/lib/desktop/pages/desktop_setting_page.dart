@@ -418,6 +418,7 @@ class _GeneralState extends State<_General> {
       children: [
         if (!isWeb) service(),
         theme(),
+        if (!isWeb) windowOptions(context),
         _Card(title: 'Language', children: [language()]),
         if (!isWeb) hwcodec(),
         if (!isWeb) audio(context),
@@ -728,7 +729,14 @@ class _GeneralState extends State<_General> {
         ).marginOnly(left: _kCheckBoxLeftMargin * 3),
       ));
     }
-    children.addAll([
+    return _Card(title: 'Other', children: children);
+  }
+
+  /// Window chrome and the global hotkeys, in their own card so they are easy
+  /// to find.
+  Widget windowOptions(BuildContext context) {
+    if (isWeb) return const Offstage();
+    return _Card(title: 'Window', children: [
       _OptionCheckBox(
         context,
         'Hide from the taskbar',
@@ -755,7 +763,6 @@ class _GeneralState extends State<_General> {
         isServer: false,
       ),
     ]);
-    return _Card(title: 'Other', children: children);
   }
 
   Widget wallpaper() {
