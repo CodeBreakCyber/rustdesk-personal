@@ -556,6 +556,15 @@ Widget _keepScaleBuilder(BuildContext context, Widget? child) {
   );
 }
 
+/// A window created while Ctrl+Alt+R keeps everything hidden must not pop up on
+/// top of the user's work.
+Future<void> showUnlessHidden() async {
+  await windowManager.show();
+  if (isWindows && bind.mainWindowsHidden()) {
+    await windowManager.hide();
+  }
+}
+
 /// Ctrl+Alt+R hides and shows the windows natively (see `src/hotkey.rs`), so it
 /// reaches the session and connection windows too. The Flutter side only needs the
 /// quit shortcut and to start the listener.
