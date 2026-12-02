@@ -163,7 +163,13 @@ mod win {
     /// service has no window, so it keeps running.
     pub fn quit_all() -> ! {
         use winapi::um::{processthreadsapi::TerminateProcess, winnt::PROCESS_TERMINATE};
+        // This process goes last, so every other one is really gone before the
+        // loop is cut short by our own exit.
+        let me = std::process::id();
         for pid in our_pids() {
+            if pid == me {
+                continue;
+            }
             unsafe {
                 let handle = OpenProcess(PROCESS_TERMINATE, 0, pid);
                 if !handle.is_null() {
