@@ -181,10 +181,17 @@ jobs:
 
       - name: Build rustdesk
         run: |
-          python3 .\build.py --portable --flutter --skip-portable-pack --hwcodec --vram
+          python3 .\build.py --portable --flutter --hwcodec --vram
 
-      - name: Upload rustdesk
+      - name: Upload rustdesk (folder)
         uses: actions/upload-artifact@v4
         with:
           name: rustdesk-windows-x64
           path: ./flutter/build/windows/x64/runner/Release
+
+      - name: Upload rustdesk (single-file installer)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustdesk-windows-x64-installer
+          path: ./rustdesk-*-install.exe
+          if-no-files-found: warn
