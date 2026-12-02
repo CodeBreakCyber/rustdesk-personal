@@ -839,5 +839,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
        ("Copied to clipboard", ""),
        ("Hide from the taskbar", ""),
        ("Hide the tray icon (restart to apply)", ""),
+       ("Ctrl+Alt+R shows the window", ""),
    ].iter().cloned().collect();
 }

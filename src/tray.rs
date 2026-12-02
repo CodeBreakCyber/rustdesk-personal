@@ -19,8 +19,50 @@ fn tray_hidden() -> bool {
     hbb_common::config::option2bool(key, &crate::ui_interface::get_local_option(key.to_owned()))
 }
 
+/// Ctrl+Alt+R, handled by the tray process: the only place with an event loop
+/// that can receive WM_HOTKEY.
+#[cfg(windows)]
+mod hotkey {
+    use winapi::um::winuser::{
+        PeekMessageW, RegisterHotKey, MSG, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, PM_REMOVE, VK_R,
+        WM_HOTKEY,
+    };
+
+    const HOTKEY_ID: i32 = 0x5244; // 'RD'
+
+    pub fn register() {
+        let registered = unsafe {
+            RegisterHotKey(
+                std::ptr::null_mut(),
+                HOTKEY_ID,
+                (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT) as u32,
+                VK_R as u32,
+            )
+        };
+        if registered == 0 {
+            log::warn!("Failed to register the show-window hotkey");
+        }
+    }
+
+    /// True when the hotkey fired since the last call. Only WM_HOTKEY messages
+    /// are taken, so the tray's own event loop keeps the rest.
+    pub fn fired() -> bool {
+        let mut fired = false;
+        unsafe {
+            let mut msg: MSG = std::mem::zeroed();
+            while PeekMessageW(&mut msg, std::ptr::null_mut(), WM_HOTKEY, WM_HOTKEY, PM_REMOVE) != 0
+            {
+                if msg.wParam as i32 == HOTKEY_ID {
+                    fired = true;
+                }
+            }
+        }
+        fired
+    }
+}
+
 pub fn start_tray() {
-    if crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y" {
+    if tray_hidden() {
         #[cfg(not(target_os = "macos"))]
         {
             return;
@@ -150,6 +192,16 @@ fn make_tray() -> hbb_common::ResultType<()> {
         use tao::platform::macos::EventLoopExtMacOS;
         event_loop.set_activation_policy(tao::platform::macos::ActivationPolicy::Accessory);
     }
+    // Global hotkey: brings the window back when it hides in the tray. Only the
+    // tray process owns an event loop, so it lives here.
+    #[cfg(windows)]
+    if hbb_common::config::option2bool(
+        keys::OPTION_ALLOW_SHOW_HOTKEY,
+        &crate::ui_interface::get_local_option(keys::OPTION_ALLOW_SHOW_HOTKEY.to_owned()),
+    ) {
+        hotkey::register();
+    }
+
     event_loop.run(move |event, _, control_flow| {
         *control_flow = ControlFlow::WaitUntil(
             std::time::Instant::now() + std::time::Duration::from_millis(100),
@@ -195,6 +247,12 @@ fn make_tray() -> hbb_common::ResultType<()> {
                 let rl = CFRunLoopGetMain();
                 CFRunLoopWakeUp(rl);
             }
+        }
+
+        // Ctrl+Alt+R brings the window back, same path as a tray click.
+        #[cfg(windows)]
+        if hotkey::fired() {
+            open_func();
         }
 
         if let Ok(event) = menu_channel.try_recv() {

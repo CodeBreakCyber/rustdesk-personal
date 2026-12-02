@@ -728,6 +728,27 @@ class _GeneralState extends State<_General> {
         ).marginOnly(left: _kCheckBoxLeftMargin * 3),
       ));
     }
+    children.addAll([
+      _OptionCheckBox(
+        context,
+        'Hide from the taskbar',
+        kOptionAllowHideTaskbar,
+        isServer: false,
+        update: (v) => windowManager.setSkipTaskbar(v),
+      ),
+      _OptionCheckBox(
+        context,
+        'Hide the tray icon (restart to apply)',
+        kOptionAllowHideTray,
+        isServer: false,
+      ),
+      _OptionCheckBox(
+        context,
+        'Ctrl+Alt+R shows the window',
+        kOptionAllowShowHotkey,
+        isServer: false,
+      ),
+    ]);
     return _Card(title: 'Other', children: children);
   }
 

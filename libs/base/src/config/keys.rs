@@ -138,6 +138,11 @@ pub const OPTION_HIDE_TOOLBAR_SCREENSHOT: &str = "hide-toolbar-screenshot";
 // Client-side: take screenshots of the remote view on this machine, so the peer
 // never captures and its video stream is not restarted. Off by default.
 pub const OPTION_ALLOW_LOCAL_SCREENSHOT: &str = "allow-local-screenshot";
+// Client-side window chrome: keep the window out of the taskbar, drop the tray
+// icon, and use a global hotkey to bring the window back. All off by default.
+pub const OPTION_ALLOW_HIDE_TASKBAR: &str = "allow-hide-taskbar";
+pub const OPTION_ALLOW_HIDE_TRAY: &str = "allow-hide-tray";
+pub const OPTION_ALLOW_SHOW_HOTKEY: &str = "allow-show-hotkey";
 pub const OPTION_HIDE_TOOLBAR_VOICE_CALL: &str = "hide-toolbar-voice-call";
 pub const OPTION_HIDE_TOOLBAR_DISPLAY_SETTINGS: &str = "hide-toolbar-display-settings";
 pub const OPTION_HIDE_TOOLBAR_KEYBOARD_SETTINGS: &str = "hide-toolbar-keyboard-settings";
@@ -277,6 +282,7 @@ pub const KEYS_LOCAL_SETTINGS: &[&str] = &[
     OPTION_ALLOW_LOCAL_SCREENSHOT,
     OPTION_ALLOW_HIDE_TASKBAR,
     OPTION_ALLOW_HIDE_TRAY,
+    OPTION_ALLOW_SHOW_HOTKEY,
     OPTION_PRINTER_INCOMING_JOB_ACTION,
     OPTION_PRINTER_ALLOW_AUTO_PRINT,
     OPTION_PRINTER_SELECTED_NAME,

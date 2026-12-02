@@ -222,6 +222,7 @@ const String kOptionAllowLocalScreenshot = "allow-local-screenshot";
 const String kPersonalRepo = "CodeBreakCyber/rustdesk-personal";
 const String kOptionAllowHideTaskbar = "allow-hide-taskbar";
 const String kOptionAllowHideTray = "allow-hide-tray";
+const String kOptionAllowShowHotkey = "allow-show-hotkey";
 const String kOptionHideToolbarVoiceCall = "hide-toolbar-voice-call";
 const String kOptionHideToolbarDisplaySettings =
     "hide-toolbar-display-settings";
