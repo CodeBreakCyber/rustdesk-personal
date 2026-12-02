@@ -5,7 +5,11 @@ name: Build Windows
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 env:
+  PERSONAL_BUILD: ${{ github.run_number }}
   RUST_VERSION: "1.75"
   FLUTTER_VERSION: "3.24.5"
   LLVM_VERSION: "15.0.6"

@@ -439,6 +439,16 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         await start_service(true);
       });
     }
+    if (updateUrl.contains(kPersonalRepo)) {
+      // This fork's own release: open its page instead of the upstream updater,
+      // which looks for signed update metadata this repository does not publish.
+      return buildInstallCard(
+          "Status",
+          translate("Your installation is lower version."),
+          translate("Click to upgrade"),
+          () => launchUrl(Uri.parse(updateUrl)),
+          closeButton: true);
+    }
     if (!bind.isCustomClient() &&
         updateUrl.isNotEmpty &&
         !isCardClosed &&

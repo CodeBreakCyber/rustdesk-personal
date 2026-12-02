@@ -1070,17 +1070,11 @@ pub fn check_software_update() {
     if is_custom_client() {
         return;
     }
-    // Personal build: the upstream updater downloads the official binary and
-    // installs it over this one, so the check is off unless it is turned on
-    // explicitly. `option2bool` treats "" as on, hence the stored default.
-    const KEY: &str = keys::OPTION_ENABLE_CHECK_UPDATE;
-    let mut opt = LocalConfig::get_option(KEY);
-    if opt.is_empty() {
-        opt = "N".to_owned();
-        crate::ui_interface::set_local_option(KEY.to_owned(), opt.clone());
-    }
-    if config::option2bool(KEY, &opt) {
-        std::thread::spawn(move || allow_err!(do_check_software_update()));
+    // This fork checks its own releases (PERSONAL_REPO), and only for a binary
+    // that knows its build number.
+    let key = keys::OPTION_ENABLE_CHECK_UPDATE;
+    if config::option2bool(key, &LocalConfig::get_option(key)) {
+        std::thread::spawn(move || allow_err!(check_personal_update()));
     }
 }
 
@@ -1160,6 +1154,59 @@ pub(crate) fn display_version_from_release_id(release_id: &str) -> ResultType<St
         bail!("Release id has invalid display version: {}", release_id);
     }
     Ok(display_version.to_owned())
+}
+
+/// This fork publishes its own releases; the check looks there instead of the
+/// upstream version API.
+pub const PERSONAL_REPO: &str = "CodeBreakCyber/rustdesk-personal";
+
+/// Build number injected by CI as `PERSONAL_BUILD`; 0 for a local build, which
+/// then never reports an update (nothing to compare against).
+fn personal_build() -> u64 {
+    option_env!("PERSONAL_BUILD")
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(0)
+}
+
+/// Ask GitHub for the newest release of the fork and, when its build number is
+/// ahead of this binary's, publish the release page so the UI offers it.
+#[tokio::main(flavor = "current_thread")]
+async fn check_personal_update() -> ResultType<()> {
+    let url = format!("https://api.github.com/repos/{PERSONAL_REPO}/releases/latest");
+    let client = create_http_client_async(TlsType::Rustls, false);
+    let resp = client
+        .get(&url)
+        .header("Accept", "application/vnd.github+json")
+        .header("User-Agent", "rustdesk-personal")
+        .send()
+        .await?;
+    if !resp.status().is_success() {
+        bail!("Release check failed with HTTP {}", resp.status());
+    }
+    let json: serde_json::Value = resp.json().await?;
+    let page = json["html_url"].as_str().unwrap_or_default().to_owned();
+    // Tags look like v1.5.3.42, the last segment being the CI run number.
+    let tag = json["tag_name"].as_str().unwrap_or_default();
+    let latest = tag
+        .rsplit('.')
+        .next()
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(0);
+    if page.is_empty() || latest <= personal_build() {
+        clear_software_update_url();
+        return Ok(());
+    }
+    #[cfg(feature = "flutter")]
+    {
+        let mut m = HashMap::new();
+        m.insert("name", "check_software_update_finish");
+        m.insert("url", &page);
+        if let Ok(data) = serde_json::to_string(&m) {
+            let _ = crate::flutter::push_global_event(crate::flutter::APP_TYPE_MAIN, data);
+        }
+    }
+    *SOFTWARE_UPDATE_URL.lock().unwrap() = page;
+    Ok(())
 }
 
 fn clear_software_update_url() {
