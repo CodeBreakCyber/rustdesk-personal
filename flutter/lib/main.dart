@@ -556,33 +556,11 @@ Widget _keepScaleBuilder(BuildContext context, Widget? child) {
   );
 }
 
-/// Ctrl+Alt+R hides every RustDesk window (the home window and the connection
-/// panel), so the focus falls back to whatever the user was working on; the
-/// session keeps running. The next press restores what was visible, and only the
-/// window that had the focus takes it back.
-bool _hiddenByHotkey = false;
-bool _focusedBeforeHide = false;
-
+/// Ctrl+Alt+R hides and shows the windows natively (see `src/hotkey.rs`), so it
+/// reaches the session and connection windows too. The Flutter side only needs the
+/// quit shortcut and to start the listener.
 void registerWindowToggle() {
   if (!isWindows) return;
-  platformFFI.registerEventHandler(
-      'toggle_window', 'toggle_window', (Map<String, dynamic> evt) async {
-    if (evt['hide'] == true) {
-      _focusedBeforeHide = await windowManager.isFocused();
-      if (await windowManager.isVisible()) {
-        _hiddenByHotkey = true;
-        await windowManager.hide();
-      }
-      return;
-    }
-    if (!_hiddenByHotkey) return;
-    _hiddenByHotkey = false;
-    await windowManager.show();
-    if (_focusedBeforeHide) {
-      _focusedBeforeHide = false;
-      await windowManager.focus();
-    }
-  });
   // Ctrl+Alt+Q: close the session and the application, with no dialog.
   platformFFI.registerEventHandler('quit_app', 'quit_app', (_) async {
     exit(0);
