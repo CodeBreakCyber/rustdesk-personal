@@ -837,5 +837,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Screenshots taken here", "Capturas tomadas aquí"),
         ("No screenshots yet", "Aún no hay capturas"),
         ("Copied to clipboard", "Copiado al portapapeles"),
+        ("Hide from the taskbar", "Ocultar de la barra de tareas"),
+        ("Hide the tray icon (restart to apply)", "Ocultar el icono de la bandeja (reiniciar para aplicar)"),
     ].iter().cloned().collect();
 }

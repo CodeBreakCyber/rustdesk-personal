@@ -9,6 +9,16 @@ use std::sync::{Arc, Mutex};
 #[cfg(windows)]
 use std::time::Duration;
 
+/// The tray icon is skipped when the custom-client option says so, or when the
+/// user turned it off in the settings (needs a restart to take effect).
+fn tray_hidden() -> bool {
+    if crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y" {
+        return true;
+    }
+    let key = keys::OPTION_ALLOW_HIDE_TRAY;
+    hbb_common::config::option2bool(key, &crate::ui_interface::get_local_option(key.to_owned()))
+}
+
 pub fn start_tray() {
     if crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y" {
         #[cfg(not(target_os = "macos"))]
@@ -148,7 +158,7 @@ fn make_tray() -> hbb_common::ResultType<()> {
         if let tao::event::Event::NewEvents(tao::event::StartCause::Init) = event {
             // for fixing https://github.com/rustdesk/rustdesk/discussions/10210#discussioncomment-14600745
             // so we start tray, but not to show it
-            if crate::ui_interface::get_builtin_option(keys::OPTION_HIDE_TRAY) == "Y" {
+            if tray_hidden() {
                 return;
             }
             // We create the icon once the event loop is actually running

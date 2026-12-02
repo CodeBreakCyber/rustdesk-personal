@@ -220,6 +220,8 @@ const String kOptionHideToolbarScreenshot = "hide-toolbar-screenshot";
 const String kOptionAllowLocalScreenshot = "allow-local-screenshot";
 /// Owner/repo of this fork's releases; the update check points here.
 const String kPersonalRepo = "CodeBreakCyber/rustdesk-personal";
+const String kOptionAllowHideTaskbar = "allow-hide-taskbar";
+const String kOptionAllowHideTray = "allow-hide-tray";
 const String kOptionHideToolbarVoiceCall = "hide-toolbar-voice-call";
 const String kOptionHideToolbarDisplaySettings =
     "hide-toolbar-display-settings";
