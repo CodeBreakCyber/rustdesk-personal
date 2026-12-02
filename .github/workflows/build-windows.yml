@@ -87,13 +87,21 @@ jobs:
       - name: Replace engine with rustdesk custom flutter engine
         shell: pwsh
         run: |
-          flutter doctor -v
           flutter precache --windows
           Invoke-WebRequest -Uri https://github.com/rustdesk/engine/releases/download/main/windows-x64-release.zip -OutFile windows-x64-release.zip
           if ((Get-FileHash windows-x64-release.zip -Algorithm SHA256).Hash -ne 'ec8cabf36ee4ff24c8d98de25b00e70781eb03876265aee84d0fe554a110036e') { throw 'windows-x64-release.zip: SHA-256 mismatch' }
           Expand-Archive -Path windows-x64-release.zip -DestinationPath windows-x64-release
-          $engine = "${{ steps.flutter.outputs['CACHE-PATH'] }}/bin/cache/artifacts/engine/windows-x64-release"
-          if (-not (Test-Path $engine)) { throw "engine directory not found: $engine" }
+          $flutterRoot = Split-Path (Split-Path (Get-Command flutter).Source)
+          $engineBase = Join-Path $flutterRoot 'bin\cache\artifacts\engine'
+          Write-Host "engine artifacts:"
+          Get-ChildItem $engineBase | Select-Object -ExpandProperty Name | Write-Host
+          # Flutter 3.24 names the x64 release artifacts either windows-x64-release or windows-x64.
+          $engine = @('windows-x64-release', 'windows-x64') |
+            ForEach-Object { Join-Path $engineBase $_ } |
+            Where-Object { Test-Path $_ } |
+            Select-Object -First 1
+          if (-not $engine) { throw "no x64 engine directory under $engineBase" }
+          Write-Host "replacing $engine"
           Copy-Item -Path "windows-x64-release/*" -Destination $engine -Recurse -Force
 
       - name: Patch flutter
