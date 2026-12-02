@@ -313,7 +313,7 @@ showCmWindow({bool isStartup = false}) async {
     await windowManager.waitUntilReadyToShow(windowOptions, null);
     bind.mainHideDock();
     await Future.wait([
-      windowManager.show(),
+      showUnlessHidden(),
       windowManager.focus(),
       windowManager.setOpacity(1)
     ]);
