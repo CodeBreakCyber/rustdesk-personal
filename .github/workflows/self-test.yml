@@ -1,0 +1,12 @@
+name: self test
+on:
+  workflow_dispatch:
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ok
+  windows:
+    runs-on: windows-2022
+    steps:
+      - run: echo ok
