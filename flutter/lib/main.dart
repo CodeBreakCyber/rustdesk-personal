@@ -556,18 +556,30 @@ Widget _keepScaleBuilder(BuildContext context, Widget? child) {
   );
 }
 
-/// Ctrl+Alt+R: hides the focused window, or brings back the one that is hidden.
-/// The session itself is untouched, so it keeps running either way.
+/// Ctrl+Alt+R hides every RustDesk window (the home window and the connection
+/// panel), so the focus falls back to whatever the user was working on; the
+/// session keeps running. The next press restores what was visible, and only the
+/// window that had the focus takes it back.
+bool _hiddenByHotkey = false;
+bool _focusedBeforeHide = false;
+
 void registerWindowToggle() {
   if (!isWindows) return;
   platformFFI.registerEventHandler(
       'toggle_window', 'toggle_window', (Map<String, dynamic> evt) async {
     if (evt['hide'] == true) {
-      if (await windowManager.isFocused()) {
+      _focusedBeforeHide = await windowManager.isFocused();
+      if (await windowManager.isVisible()) {
+        _hiddenByHotkey = true;
         await windowManager.hide();
       }
-    } else if (!await windowManager.isVisible()) {
-      await windowManager.show();
+      return;
+    }
+    if (!_hiddenByHotkey) return;
+    _hiddenByHotkey = false;
+    await windowManager.show();
+    if (_focusedBeforeHide) {
+      _focusedBeforeHide = false;
       await windowManager.focus();
     }
   });
