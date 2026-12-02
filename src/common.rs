@@ -1070,8 +1070,16 @@ pub fn check_software_update() {
     if is_custom_client() {
         return;
     }
-    let opt = LocalConfig::get_option(keys::OPTION_ENABLE_CHECK_UPDATE);
-    if config::option2bool(keys::OPTION_ENABLE_CHECK_UPDATE, &opt) {
+    // Personal build: the upstream updater downloads the official binary and
+    // installs it over this one, so the check is off unless it is turned on
+    // explicitly. `option2bool` treats "" as on, hence the stored default.
+    const KEY: &str = keys::OPTION_ENABLE_CHECK_UPDATE;
+    let mut opt = LocalConfig::get_option(KEY);
+    if opt.is_empty() {
+        opt = "N".to_owned();
+        crate::ui_interface::set_local_option(KEY.to_owned(), opt.clone());
+    }
+    if config::option2bool(KEY, &opt) {
         std::thread::spawn(move || allow_err!(do_check_software_update()));
     }
 }
