@@ -350,6 +350,14 @@ mod win {
         .map_err(std::io::Error::other)
     }
 
+    /// Stop a running RustDesk so the payload can overwrite its files.
+    pub(super) fn kill_running_app() {
+        let _ = Command::new("taskkill")
+            .args(&["/F", "/IM", "rustdesk.exe"])
+            .creation_flags(winapi::um::winbase::CREATE_NO_WINDOW)
+            .output();
+    }
+
     pub(super) fn copy_runtime_broker(dir: &Path) {
         let src = RUNTIME_BROKER_EXE;
         let tgt = WIN_TOPMOST_INJECTED_PROCESS_EXE;

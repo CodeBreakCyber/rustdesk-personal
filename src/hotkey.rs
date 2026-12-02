@@ -42,9 +42,15 @@ mod win {
             minwindef::{BOOL, LPARAM, TRUE},
             windef::HWND,
         },
-        um::winuser::{
-            EnumWindows, GetForegroundWindow, GetWindowThreadProcessId, IsWindowVisible,
-            SetForegroundWindow, ShowWindow, SW_HIDE, SW_SHOW,
+        um::{
+            handleapi::CloseHandle,
+            processthreadsapi::OpenProcess,
+            winbase::QueryFullProcessImageNameW,
+            winnt::PROCESS_QUERY_LIMITED_INFORMATION,
+            winuser::{
+                EnumWindows, GetForegroundWindow, GetWindowThreadProcessId, IsWindowVisible,
+                SetForegroundWindow, ShowWindow, SW_HIDE, SW_SHOW,
+            },
         },
     };
 
@@ -53,11 +59,36 @@ mod win {
         static ref HIDDEN: Mutex<Vec<isize>> = Mutex::new(Vec::new());
         /// Window that had the focus before hiding; it takes it back on show.
         static ref PREVIOUS: Mutex<isize> = Mutex::new(0);
+        /// Directory of this executable, lowercased. A session window and the
+        /// connection manager run in their own processes, so the directory, not
+        /// the pid, is what identifies "our" windows.
+        static ref OUR_DIR: String = std::env::current_exe()
+            .ok()
+            .and_then(|p| p.parent().map(|d| d.to_string_lossy().to_lowercase()))
+            .unwrap_or_default();
+    }
+
+    /// Directory of the executable of `pid`, lowercased.
+    fn dir_of(pid: u32) -> Option<String> {
+        unsafe {
+            let handle = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+            if handle.is_null() {
+                return None;
+            }
+            let mut buf = [0u16; 1024];
+            let mut len = buf.len() as u32;
+            let ok = QueryFullProcessImageNameW(handle, 0, buf.as_mut_ptr(), &mut len);
+            CloseHandle(handle);
+            if ok == 0 {
+                return None;
+            }
+            let path = String::from_utf16_lossy(&buf[..len as usize]).to_lowercase();
+            path.rsplit_once('\\').map(|(dir, _)| dir.to_owned())
+        }
     }
 
     #[derive(Default)]
     struct Collect {
-        pid: u32,
         windows: Vec<HWND>,
     }
 
@@ -65,17 +96,14 @@ mod win {
         let state = &mut *(lparam as *mut Collect);
         let mut pid = 0;
         GetWindowThreadProcessId(hwnd, &mut pid);
-        if pid == state.pid && IsWindowVisible(hwnd) != 0 {
+        if IsWindowVisible(hwnd) != 0 && dir_of(pid).as_deref() == Some(OUR_DIR.as_str()) {
             state.windows.push(hwnd);
         }
         TRUE
     }
 
-    fn own_visible_windows() -> Vec<HWND> {
-        let mut state = Collect {
-            pid: unsafe { winapi::um::processthreadsapi::GetCurrentProcessId() },
-            windows: Vec::new(),
-        };
+    fn our_visible_windows() -> Vec<HWND> {
+        let mut state = Collect::default();
         unsafe {
             EnumWindows(Some(collect), &mut state as *mut Collect as LPARAM);
         }
@@ -84,7 +112,7 @@ mod win {
 
     /// Hides every visible window of the process; returns how many it hid.
     pub fn hide_all() -> usize {
-        let windows = own_visible_windows();
+        let windows = our_visible_windows();
         let mut hidden = HIDDEN.lock().unwrap();
         hidden.clear();
         *PREVIOUS.lock().unwrap() = unsafe { GetForegroundWindow() as isize };
