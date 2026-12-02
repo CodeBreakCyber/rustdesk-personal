@@ -744,7 +744,7 @@ class _GeneralState extends State<_General> {
       ),
       _OptionCheckBox(
         context,
-        'Ctrl+Alt+R shows the window',
+        'Ctrl+Alt+R shows or hides the window',
         kOptionAllowShowHotkey,
         isServer: false,
       ),

@@ -1,5 +1,6 @@
 #[cfg(any(test, not(target_os = "linux")))]
 mod audio_resampler;
+mod hotkey;
 mod keyboard;
 /// cbindgen:ignore
 pub mod platform;

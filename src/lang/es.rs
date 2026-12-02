@@ -840,5 +840,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Hide from the taskbar", "Ocultar de la barra de tareas"),
         ("Hide the tray icon (restart to apply)", "Ocultar el icono de la bandeja (reiniciar para aplicar)"),
         ("Ctrl+Alt+R shows the window", "Ctrl+Alt+R muestra la ventana"),
+        ("Ctrl+Alt+R shows or hides the window", "Ctrl+Alt+R muestra u oculta la ventana"),
     ].iter().cloned().collect();
 }

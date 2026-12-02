@@ -134,6 +134,20 @@ void runMainApp(bool startService) async {
   // register uni links
   await initEnv(kAppTypeMain);
   checkUpdate();
+  // Ctrl+Alt+R shows or hides this window; the session keeps running while it
+  // is hidden, so only the window goes away.
+  if (isWindows) {
+    platformFFI.registerEventHandler(
+        'toggle_window', 'toggle_window', (Map<String, dynamic> evt) async {
+      if (await windowManager.isVisible()) {
+        await windowManager.hide();
+      } else {
+        await windowManager.show();
+        await windowManager.focus();
+      }
+    });
+    bind.mainStartHotkey();
+  }
   // trigger connection status updater
   await bind.mainCheckConnectStatus();
   if (startService) {

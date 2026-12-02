@@ -1027,6 +1027,11 @@ pub fn session_send_selected_session_id(session_id: SessionID, sid: String) {
     }
 }
 
+/// Starts the global Ctrl+Alt+R listener that shows or hides the window.
+pub fn main_start_hotkey() {
+    crate::hotkey::start();
+}
+
 pub fn main_get_sound_inputs() -> Vec<String> {
     #[cfg(not(any(target_os = "android", target_os = "ios")))]
     return get_sound_inputs();
