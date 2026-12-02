@@ -143,6 +143,37 @@ mod win {
     pub fn is_hidden() -> bool {
         !HIDDEN.lock().unwrap().is_empty()
     }
+
+    /// Pids of the processes that own a window of this installation.
+    fn our_pids() -> Vec<u32> {
+        let mut pids = Vec::new();
+        for hwnd in our_visible_windows() {
+            let mut pid = 0;
+            unsafe {
+                GetWindowThreadProcessId(hwnd, &mut pid);
+            }
+            if pid != 0 && !pids.contains(&pid) {
+                pids.push(pid);
+            }
+        }
+        pids
+    }
+
+    /// Ends every UI process of this installation and this one with it. The
+    /// service has no window, so it keeps running.
+    pub fn quit_all() -> ! {
+        use winapi::um::{processthreadsapi::TerminateProcess, winnt::PROCESS_TERMINATE};
+        for pid in our_pids() {
+            unsafe {
+                let handle = OpenProcess(PROCESS_TERMINATE, 0, pid);
+                if !handle.is_null() {
+                    TerminateProcess(handle, 0);
+                    CloseHandle(handle);
+                }
+            }
+        }
+        std::process::exit(0)
+    }
 }
 
 #[cfg(windows)]
@@ -180,9 +211,7 @@ fn pump() {
                 }
                 QUIT_ID => {
                     if keys_option("enable-quit-hotkey") {
-                        // Nothing graceful to wait for: ending the process drops
-                        // the session and the windows at once.
-                        std::process::exit(0);
+                        win::quit_all();
                     }
                 }
                 _ => {}
