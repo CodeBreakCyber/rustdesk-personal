@@ -123,7 +123,12 @@ jobs:
         run: |
           cp .github/patches/flutter_3.24.4_dropdown_menu_enableFilter.diff $(dirname $(dirname $(which flutter)))
           cd $(dirname $(dirname $(which flutter)))
-          git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
+          # The SDK comes from cache, so the patch may already be applied there.
+          if git apply --check flutter_3.24.4_dropdown_menu_enableFilter.diff 2>/dev/null; then
+            git apply flutter_3.24.4_dropdown_menu_enableFilter.diff
+          else
+            echo "patch already applied"
+          fi
 
       - name: Get Flutter packages (lockfile enforced)
         working-directory: flutter
