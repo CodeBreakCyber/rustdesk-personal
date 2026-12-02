@@ -47,8 +47,15 @@ jobs:
       - name: Install flutter rust bridge deps
         shell: bash
         run: |
-          if ! command -v cargo-expand > /dev/null; then cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked; fi
-          if ! command -v flutter_rust_bridge_codegen > /dev/null; then cargo install flutter_rust_bridge_codegen --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features "uuid" --locked; fi
+          # The tools come from cache; a restore can drop the executable bit and
+          # cargo install refuses to overwrite an existing binary.
+          chmod +x "$HOME/.cargo/bin/"* 2>/dev/null || true
+          if [ ! -x "$HOME/.cargo/bin/cargo-expand" ]; then
+            cargo install cargo-expand --version ${{ env.CARGO_EXPAND_VERSION }} --locked
+          fi
+          if [ ! -x "$HOME/.cargo/bin/flutter_rust_bridge_codegen" ]; then
+            cargo install flutter_rust_bridge_codegen --version ${{ env.FLUTTER_RUST_BRIDGE_VERSION }} --features "uuid" --locked
+          fi
           pushd flutter && flutter pub get --enforce-lockfile && popd
 
       - name: Run flutter rust bridge
