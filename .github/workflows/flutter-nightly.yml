@@ -1,3 +1,4 @@
+# personal build: dispatched by hand to get a Windows artifact
 name: Flutter Nightly Build
 
 on:
