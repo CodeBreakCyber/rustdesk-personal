@@ -556,16 +556,17 @@ Widget _keepScaleBuilder(BuildContext context, Widget? child) {
   );
 }
 
-/// Ctrl+Alt+R: shows or hides the focused window. Every window registers it and
-/// only the one in front reacts, so the chord never touches the session itself.
+/// Ctrl+Alt+R: hides the focused window, or brings back the one that is hidden.
+/// The session itself is untouched, so it keeps running either way.
 void registerWindowToggle() {
   if (!isWindows) return;
   platformFFI.registerEventHandler(
       'toggle_window', 'toggle_window', (Map<String, dynamic> evt) async {
-    if (!await windowManager.isFocused()) return;
-    if (await windowManager.isVisible()) {
-      await windowManager.hide();
-    } else {
+    if (evt['hide'] == true) {
+      if (await windowManager.isFocused()) {
+        await windowManager.hide();
+      }
+    } else if (!await windowManager.isVisible()) {
       await windowManager.show();
       await windowManager.focus();
     }

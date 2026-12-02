@@ -44,8 +44,21 @@ fn pump() {
                 continue;
             }
             match msg.wParam as i32 {
-                TOGGLE_ID => fire(keys_option("enable-window-hotkey"), "toggle_window"),
-                QUIT_ID => fire(keys_option("enable-quit-hotkey"), "quit_app"),
+                TOGGLE_ID => {
+                    if keys_option("enable-window-hotkey") {
+                        // First press hides the focused window, the next one brings
+                        // back whatever ended up hidden.
+                        static HIDDEN: std::sync::atomic::AtomicBool =
+                            std::sync::atomic::AtomicBool::new(false);
+                        let was_hidden = HIDDEN.fetch_xor(true, std::sync::atomic::Ordering::SeqCst);
+                        fire_event("toggle_window", serde_json::json!({ "hide": !was_hidden }));
+                    }
+                }
+                QUIT_ID => {
+                    if keys_option("enable-quit-hotkey") {
+                        fire_event("quit_app", serde_json::json!({}));
+                    }
+                }
                 _ => {}
             }
         }
@@ -57,14 +70,14 @@ fn keys_option(key: &str) -> bool {
     hbb_common::config::option2bool(key, &crate::ui_interface::get_local_option(key.to_owned()))
 }
 
-/// Every window hears the event; only the focused one acts on a toggle, and for
-/// a quit each window closes itself.
+/// Every window hears the event; only the focused one hides, and the one that
+/// ended up hidden shows itself again.
 #[cfg(windows)]
-fn fire(enabled: bool, name: &str) {
-    if !enabled {
-        return;
+fn fire_event(name: &str, mut extra: serde_json::Value) {
+    if let Some(map) = extra.as_object_mut() {
+        map.insert("name".to_owned(), serde_json::Value::String(name.to_owned()));
     }
-    let event = serde_json::json!({ "name": name }).to_string();
+    let event = extra.to_string();
     for channel in crate::flutter::get_global_event_channels() {
         let _ = crate::flutter::push_global_event(&channel, event.clone());
     }
