@@ -66,7 +66,7 @@ fn bgra_to_rgba(bgra: &[u8]) -> Vec<u8> {
 #[cfg_attr(not(windows), allow(dead_code))]
 fn encode_png(width: u16, height: u16, rgba: &[u8]) -> ResultType<Vec<u8>> {
     let mut png = Vec::new();
-    let mut encoder = repng::Options::smallest(width, height).build(&mut png)?;
+    let mut encoder = repng::Options::smallest(width as _, height as _).build(&mut png)?;
     encoder.write(rgba)?;
     encoder.finish()?;
     Ok(png)
