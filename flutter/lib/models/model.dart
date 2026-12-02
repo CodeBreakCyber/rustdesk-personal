@@ -4066,6 +4066,11 @@ class FFI {
   late final CmFileModel cmFileModel; // cm
   late final TextureModel textureModel; //session
   late final ShortcutModel shortcutModel; // session
+
+  /// Set by the remote page while it renders a view. Takes a screenshot of the
+  /// remote view on this machine, without asking the peer.
+  Future<void> Function()? takeLocalScreenshot;
+
   late final Peers recentPeersModel; // global
   late final Peers favoritePeersModel; // global
   late final Peers lanPeersModel; // global
