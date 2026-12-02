@@ -570,6 +570,10 @@ void registerWindowToggle() {
       await windowManager.focus();
     }
   });
+  // Ctrl+Alt+Q: close the session and the application, with no dialog.
+  platformFFI.registerEventHandler('quit_app', 'quit_app', (_) async {
+    exit(0);
+  });
   bind.mainStartHotkey();
 }
 

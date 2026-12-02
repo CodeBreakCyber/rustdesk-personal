@@ -841,5 +841,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
        ("Hide the tray icon (restart to apply)", ""),
        ("Ctrl+Alt+R shows the window", ""),
        ("Ctrl+Alt+R shows or hides the window", ""),
+       ("Ctrl+Alt+Q closes the session and the app", ""),
    ].iter().cloned().collect();
 }
