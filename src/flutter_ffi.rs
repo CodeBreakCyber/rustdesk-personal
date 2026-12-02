@@ -336,6 +336,45 @@ pub fn session_handle_screenshot(
     crate::client::screenshot::handle_screenshot(action)
 }
 
+/// Capture the remote view on this machine, keep it for the session panel and
+/// copy it to the local clipboard. Returns an error message, empty on success.
+pub fn session_local_screenshot(
+    #[allow(unused_variables)] session_id: SessionID,
+    x: f64,
+    y: f64,
+    width: f64,
+    height: f64,
+    view_width: f64,
+    view_height: f64,
+) -> SyncReturn<String> {
+    SyncReturn(
+        crate::client::local_screenshot::take(x, y, width, height, view_width, view_height)
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default(),
+    )
+}
+
+/// Paths of this run's local screenshots, newest first, as a JSON array.
+pub fn session_local_screenshots(
+    #[allow(unused_variables)] session_id: SessionID,
+) -> SyncReturn<String> {
+    SyncReturn(serde_json::to_string(&crate::client::local_screenshot::list()).unwrap_or_default())
+}
+
+/// Put a stored local screenshot back on this machine's clipboard.
+pub fn session_local_screenshot_copy(
+    #[allow(unused_variables)] session_id: SessionID,
+    path: String,
+) -> SyncReturn<String> {
+    SyncReturn(
+        crate::client::local_screenshot::copy_path(&path)
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default(),
+    )
+}
+
 pub fn session_is_multi_ui_session(session_id: SessionID) -> SyncReturn<bool> {
     if let Some(session) = sessions::get_session_by_session_id(&session_id) {
         SyncReturn(session.is_multi_ui_session())

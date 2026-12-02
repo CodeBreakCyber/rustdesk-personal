@@ -833,5 +833,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Tastatūras režīms"),
         ("Enable Unicode input", "Iespējot Unicode ievadi"),
         ("unicode-input-tip", "Pārtvert Unicode tekstu, ko nosūta tādi rīki kā KeePassXC Auto-Type. Nepieciešams ievades avots 1."),
+        ("Take screenshots on this machine", ""),
+        ("Screenshots taken here", ""),
+        ("No screenshots yet", ""),
+        ("Copied to clipboard", ""),
     ].iter().cloned().collect();
 }

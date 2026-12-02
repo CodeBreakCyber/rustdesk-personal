@@ -689,6 +689,46 @@ fn should_block_relative_mouse_shortcut(key: Key, is_press: bool) -> bool {
     false
 }
 
+/// Windows + PrintScreen: ask the Flutter side for a screenshot of the remote
+/// view taken on this machine. Consumed, so the key never reaches the peer and
+/// the OS does not run its own screenshot either. Returns true when the press or
+/// its release belongs to RustDesk.
+#[cfg(all(windows, feature = "flutter"))]
+fn take_local_screenshot(key: Key, is_press: bool) -> bool {
+    use std::sync::atomic::{AtomicBool, Ordering};
+    static OWNED: AtomicBool = AtomicBool::new(false);
+    if key != Key::PrintScreen {
+        return false;
+    }
+    if !is_press {
+        return OWNED.swap(false, Ordering::SeqCst);
+    }
+    if OWNED.load(Ordering::SeqCst) {
+        return true;
+    }
+    let option = base::config::keys::OPTION_ALLOW_LOCAL_SCREENSHOT;
+    if !hbb_common::config::option2bool(option, &crate::get_local_option(option)) {
+        return false;
+    }
+    let meta_down = {
+        let state = MODIFIERS_STATE.lock().unwrap();
+        [Key::MetaLeft, Key::MetaRight]
+            .iter()
+            .any(|k| state.get(k).copied().unwrap_or(false))
+    };
+    if !meta_down {
+        return false;
+    }
+    // No session in front: leave the combination to Windows.
+    let session_id = crate::flutter::get_cur_session_id();
+    if crate::flutter::sessions::get_session_by_session_id(&session_id).is_none() {
+        return false;
+    }
+    OWNED.store(true, Ordering::SeqCst);
+    crate::flutter::push_session_event(&session_id, "local_screenshot", vec![]);
+    true
+}
+
 fn start_grab_loop() {
     #[cfg(windows)]
     client::set_unicode_input_enabled(
@@ -712,6 +752,12 @@ fn start_grab_loop() {
             // fix #2211：CAPS LOCK don't work
             if key == Key::CapsLock || key == Key::NumLock {
                 return Some(event);
+            }
+
+            // Consumed so the peer never sees it; see `take_local_screenshot`.
+            #[cfg(all(windows, feature = "flutter"))]
+            if take_local_screenshot(key, is_press) {
+                return None;
             }
 
             let _scan_code = event.position_code;

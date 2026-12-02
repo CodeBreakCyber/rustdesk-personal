@@ -608,6 +608,13 @@ class _GeneralState extends State<_General> {
           kOptionEnableCheckUpdate,
           isServer: false,
         ),
+      if (isWindows)
+        _OptionCheckBox(
+          context,
+          'Take screenshots on this machine',
+          kOptionAllowLocalScreenshot,
+          isServer: false,
+        ),
       if (showAutoUpdate)
         _OptionCheckBox(
           context,

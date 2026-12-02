@@ -1109,6 +1109,43 @@ class _ImagePaintState extends State<ImagePaint> {
   bool _lastRemoteCursorMoved = false;
   final _cursorDisplayScale = 1.0.obs;
 
+  @override
+  void initState() {
+    super.initState();
+    widget.ffi.takeLocalScreenshot = _takeLocalScreenshot;
+  }
+
+  @override
+  void dispose() {
+    if (widget.ffi.takeLocalScreenshot == _takeLocalScreenshot) {
+      widget.ffi.takeLocalScreenshot = null;
+    }
+    super.dispose();
+  }
+
+  /// Screenshot of the remote view taken on this machine. The peer receives
+  /// nothing, so its screen does not flash and it never sees the key.
+  Future<void> _takeLocalScreenshot() async {
+    final box = context.findRenderObject() as RenderBox?;
+    if (box == null || !box.hasSize || !mounted) {
+      showToast(translate(
+          'Nothing to capture, the window is not showing a remote view'));
+      return;
+    }
+    final origin = box.localToGlobal(Offset.zero);
+    final view = MediaQuery.sizeOf(context);
+    final err = bind.sessionLocalScreenshot(
+      sessionId: widget.ffi.sessionId,
+      x: origin.dx,
+      y: origin.dy,
+      width: box.size.width,
+      height: box.size.height,
+      viewWidth: view.width,
+      viewHeight: view.height,
+    );
+    showToast(err.isEmpty ? translate('Copied to clipboard') : err);
+  }
+
   String get id => widget.id;
   RxBool get zoomCursor => widget.zoomCursor;
   RxBool get cursorOverImage => widget.cursorOverImage;

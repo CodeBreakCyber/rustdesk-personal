@@ -833,5 +833,9 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Keyboard mode", "Režim tastature"),
         ("Enable Unicode input", "Omogući Unicode unos"),
         ("unicode-input-tip", "Hvatanje Unicode teksta koji šalju alati kao što je KeePassXC Auto-Type. Zahteva izvor unosa 1."),
+        ("Take screenshots on this machine", ""),
+        ("Screenshots taken here", ""),
+        ("No screenshots yet", ""),
+        ("Copied to clipboard", ""),
     ].iter().cloned().collect();
 }

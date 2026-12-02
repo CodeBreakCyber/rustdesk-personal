@@ -1973,6 +1973,31 @@ class RustdeskImpl {
     throw UnimplementedError("sessionTakeScreenshot");
   }
 
+  // Screenshots of the remote view are taken by the native client only.
+  String sessionLocalScreenshot(
+      {required UuidValue sessionId,
+      required double x,
+      required double y,
+      required double width,
+      required double height,
+      required double viewWidth,
+      required double viewHeight,
+      dynamic hint}) {
+    return '';
+  }
+
+  String sessionLocalScreenshots(
+      {required UuidValue sessionId, dynamic hint}) {
+    return '[]';
+  }
+
+  String sessionLocalScreenshotCopy(
+      {required UuidValue sessionId,
+      required String path,
+      dynamic hint}) {
+    return '';
+  }
+
   Future<void> sessionOpenTerminal(
       {required UuidValue sessionId,
       required int terminalId,

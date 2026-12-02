@@ -8,6 +8,7 @@ import 'package:flutter_hbb/common/shared_state.dart';
 import 'package:flutter_hbb/common/widgets/dialog.dart';
 import 'package:flutter_hbb/common/widgets/login.dart';
 import 'package:flutter_hbb/consts.dart';
+import 'package:flutter_hbb/desktop/widgets/local_screenshots.dart';
 import 'package:flutter_hbb/desktop/widgets/remote_toolbar.dart';
 import 'package:flutter_hbb/models/model.dart';
 import 'package:flutter_hbb/models/platform_model.dart';
@@ -791,6 +792,14 @@ List<TTextMenu> toolbarControls(BuildContext context, String id, FFI ffi) {
         actionId: kShortcutActionScreenshot,
       ));
     }
+  }
+  if (isDesktop &&
+      isWindows &&
+      mainGetLocalBoolOptionSync(kOptionAllowLocalScreenshot)) {
+    v.add(TTextMenu(
+      child: Text(translate('Screenshots taken here')),
+      onPressed: () => showLocalScreenshotsPanel(context, ffi),
+    ));
   }
   // fingerprint
   if (!(isDesktop || isWebDesktop)) {

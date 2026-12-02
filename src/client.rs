@@ -105,6 +105,7 @@ mod audio_state_tests;
 pub mod file_trait;
 pub mod helper;
 pub mod io_loop;
+pub mod local_screenshot;
 pub mod screenshot;
 
 pub const MILLI1: Duration = Duration::from_millis(1);
