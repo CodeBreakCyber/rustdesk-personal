@@ -61,12 +61,22 @@ mod hotkey {
     }
 }
 
+/// The global hotkey needs the tray event loop even when its icon is hidden.
+#[cfg(windows)]
+fn show_hotkey_enabled() -> bool {
+    let key = keys::OPTION_ALLOW_SHOW_HOTKEY;
+    hbb_common::config::option2bool(key, &crate::ui_interface::get_local_option(key.to_owned()))
+}
+
 pub fn start_tray() {
+    // With the icon hidden the process is still needed when the hotkey is on.
+    #[cfg(windows)]
+    if tray_hidden() && !show_hotkey_enabled() {
+        return;
+    }
+    #[cfg(all(not(windows), not(target_os = "macos")))]
     if tray_hidden() {
-        #[cfg(not(target_os = "macos"))]
-        {
-            return;
-        }
+        return;
     }
 
     #[cfg(target_os = "linux")]
