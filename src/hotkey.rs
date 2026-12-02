@@ -19,18 +19,19 @@ pub fn start() {}
 #[cfg(windows)]
 fn pump() {
     use winapi::um::winuser::{
-        GetMessageW, RegisterHotKey, MSG, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, VK_R, WM_HOTKEY,
+        GetMessageW, RegisterHotKey, MSG, MOD_ALT, MOD_CONTROL, MOD_NOREPEAT, WM_HOTKEY,
     };
     const HOTKEY_ID: i32 = 0x5244; // 'RD'
+    const VK_R: u32 = 0x52; // 'R'
     unsafe {
         let registered = RegisterHotKey(
             std::ptr::null_mut(),
             HOTKEY_ID,
             (MOD_CONTROL | MOD_ALT | MOD_NOREPEAT) as u32,
-            VK_R as u32,
+            VK_R,
         );
         if registered == 0 {
-            log::warn!("Failed to register the show/hide window hotkey");
+            hbb_common::log::warn!("Failed to register the show/hide window hotkey");
             return;
         }
         let mut msg: MSG = std::mem::zeroed();
@@ -50,5 +51,9 @@ fn toggle() {
         return;
     }
     let event = serde_json::json!({ "name": "toggle_window" }).to_string();
-    let _ = crate::flutter::push_global_event(crate::flutter::APP_TYPE_MAIN, event);
+    // Every window hears it; only the focused one acts, so the chord toggles
+    // whichever RustDesk window is in front.
+    for channel in crate::flutter::get_global_event_channels() {
+        let _ = crate::flutter::push_global_event(&channel, event.clone());
+    }
 }

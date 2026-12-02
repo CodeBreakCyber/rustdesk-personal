@@ -134,20 +134,9 @@ void runMainApp(bool startService) async {
   // register uni links
   await initEnv(kAppTypeMain);
   checkUpdate();
-  // Ctrl+Alt+R shows or hides this window; the session keeps running while it
-  // is hidden, so only the window goes away.
-  if (isWindows) {
-    platformFFI.registerEventHandler(
-        'toggle_window', 'toggle_window', (Map<String, dynamic> evt) async {
-      if (await windowManager.isVisible()) {
-        await windowManager.hide();
-      } else {
-        await windowManager.show();
-        await windowManager.focus();
-      }
-    });
-    bind.mainStartHotkey();
-  }
+  // Ctrl+Alt+R shows or hides the focused window; the session keeps running
+  // while it is hidden, so only the window goes away.
+  registerWindowToggle();
   // trigger connection status updater
   await bind.mainCheckConnectStatus();
   if (startService) {
@@ -567,8 +556,26 @@ Widget _keepScaleBuilder(BuildContext context, Widget? child) {
   );
 }
 
+/// Ctrl+Alt+R: shows or hides the focused window. Every window registers it and
+/// only the one in front reacts, so the chord never touches the session itself.
+void registerWindowToggle() {
+  if (!isWindows) return;
+  platformFFI.registerEventHandler(
+      'toggle_window', 'toggle_window', (Map<String, dynamic> evt) async {
+    if (!await windowManager.isFocused()) return;
+    if (await windowManager.isVisible()) {
+      await windowManager.hide();
+    } else {
+      await windowManager.show();
+      await windowManager.focus();
+    }
+  });
+  bind.mainStartHotkey();
+}
+
 _registerEventHandler() {
   if (isDesktop && desktopType != DesktopType.main) {
+    registerWindowToggle();
     platformFFI.registerEventHandler('theme', 'theme', (evt) async {
       String? dark = evt['dark'];
       if (dark != null) {
