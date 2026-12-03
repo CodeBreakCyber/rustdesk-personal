@@ -217,6 +217,12 @@ fn pump() {
                 }
                 QUIT_ID => {
                     if keys_option("enable-quit-hotkey") {
+                        // Each window closes its session the normal way first, so
+                        // the peer sees a clean disconnect and nothing tries to
+                        // reconnect; the kill below only guarantees no process of
+                        // the installation survives.
+                        send_event("quit_app");
+                        std::thread::sleep(std::time::Duration::from_millis(1500));
                         win::quit_all();
                     }
                 }

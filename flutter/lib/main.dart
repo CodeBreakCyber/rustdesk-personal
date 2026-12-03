@@ -570,8 +570,13 @@ Future<void> showUnlessHidden() async {
 /// quit shortcut and to start the listener.
 void registerWindowToggle() {
   if (!isWindows) return;
-  // Ctrl+Alt+Q: close the session and the application, with no dialog.
+  // Ctrl+Alt+Q: disconnect the session the normal way first (so the peer sees a
+  // clean close and nothing reconnects), then quit.
   platformFFI.registerEventHandler('quit_app', 'quit_app', (_) async {
+    if (isDesktop && desktopType != DesktopType.main) {
+      bind.sessionClose(sessionId: gFFI.sessionId);
+      await Future.delayed(const Duration(milliseconds: 600));
+    }
     exit(0);
   });
   bind.mainStartHotkey();
