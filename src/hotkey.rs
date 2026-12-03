@@ -237,3 +237,12 @@ fn pump() {
 fn keys_option(key: &str) -> bool {
     hbb_common::config::option2bool(key, &crate::ui_interface::get_local_option(key.to_owned()))
 }
+
+/// Sends `name` to every window of this installation.
+#[cfg(windows)]
+fn send_event(name: &str) {
+    let event = serde_json::json!({ "name": name }).to_string();
+    for channel in crate::flutter::get_global_event_channels() {
+        let _ = crate::flutter::push_global_event(&channel, event.clone());
+    }
+}
