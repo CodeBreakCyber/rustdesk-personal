@@ -1068,7 +1068,7 @@ pub fn download_and_run_personal_update(page_url: &str) -> ResultType<()> {
         bail!("Release URL has no tag: {page_url}");
     }
     let url = format!(
-        "{}/rustdesk-install.exe",
+        "{}/rustdesk-x86_64.exe",
         page_url.replace("/releases/tag/", "/releases/download/")
     );
     std::thread::spawn(move || allow_err!(do_download_and_run(&url)));

@@ -240,4 +240,7 @@ jobs:
           if (-not $exe) { throw 'installer not found' }
           # Nombre fijo: el cliente arma la URL de descarga a partir del tag.
           Copy-Item $exe.FullName 'rustdesk-install.exe' -Force
-          gh release create $tag 'rustdesk-install.exe' --title "RustDesk personal $version (build ${{ github.run_number }})" --notes "Personal build of commit ${{ github.sha }}."
+          # Como el oficial: sin terminar en `install.exe`, se ejecuta directo
+          # (sin ventana de instalacion) y se autoextrae en %LOCALAPPDATA%.
+          Copy-Item $exe.FullName 'rustdesk-x86_64.exe' -Force
+          gh release create $tag 'rustdesk-install.exe' 'rustdesk-x86_64.exe' --title "RustDesk personal $version (build ${{ github.run_number }})" --notes "Personal build of commit ${{ github.sha }}."

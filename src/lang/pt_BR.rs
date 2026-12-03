@@ -844,5 +844,7 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Ctrl+Alt+Q closes the session and the app", ""),
         ("Window", ""),
         ("Leave no trace (wipe logs on start and exit)", ""),
+        ("Download and install the new version now?", ""),
+        ("Download and install", ""),
     ].iter().cloned().collect();
 }

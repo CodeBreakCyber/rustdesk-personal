@@ -447,6 +447,25 @@ class _DesktopHomePageState extends State<DesktopHomePage>
           translate("Your installation is lower version."),
           translate("Click to upgrade"),
           () async {
+        // Ask first: the download runs the installer, which replaces the app.
+        final ok = await showDialog<bool>(
+              context: context,
+              builder: (ctx) => AlertDialog(
+                title: Text(translate("Your installation is lower version.")),
+                content:
+                    Text(translate("Download and install the new version now?")),
+                actions: [
+                  TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(false),
+                      child: Text(translate("Cancel"))),
+                  TextButton(
+                      onPressed: () => Navigator.of(ctx).pop(true),
+                      child: Text(translate("Download and install"))),
+                ],
+              ),
+            ) ??
+            false;
+        if (!ok) return;
         final err = bind.mainDownloadAndRunUpdate(releasePageUrl: updateUrl);
         if (err.isNotEmpty) {
           await launchUrl(Uri.parse(updateUrl));
