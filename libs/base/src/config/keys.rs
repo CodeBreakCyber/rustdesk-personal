@@ -147,6 +147,8 @@ pub const OPTION_ALLOW_SHOW_HOTKEY: &str = "allow-show-hotkey";
 // the settings page turns them off.
 pub const OPTION_ENABLE_WINDOW_HOTKEY: &str = "enable-window-hotkey";
 pub const OPTION_ENABLE_QUIT_HOTKEY: &str = "enable-quit-hotkey";
+// Client-side: wipe the log directory when the client starts and when it exits.
+pub const OPTION_ENABLE_NO_TRACE: &str = "enable-no-trace";
 pub const OPTION_HIDE_TOOLBAR_VOICE_CALL: &str = "hide-toolbar-voice-call";
 pub const OPTION_HIDE_TOOLBAR_DISPLAY_SETTINGS: &str = "hide-toolbar-display-settings";
 pub const OPTION_HIDE_TOOLBAR_KEYBOARD_SETTINGS: &str = "hide-toolbar-keyboard-settings";
@@ -289,6 +291,7 @@ pub const KEYS_LOCAL_SETTINGS: &[&str] = &[
     OPTION_ALLOW_SHOW_HOTKEY,
     OPTION_ENABLE_WINDOW_HOTKEY,
     OPTION_ENABLE_QUIT_HOTKEY,
+    OPTION_ENABLE_NO_TRACE,
     OPTION_PRINTER_INCOMING_JOB_ACTION,
     OPTION_PRINTER_ALLOW_AUTO_PRINT,
     OPTION_PRINTER_SELECTED_NAME,

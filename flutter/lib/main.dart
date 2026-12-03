@@ -580,6 +580,7 @@ void registerWindowToggle() {
     exit(0);
   });
   bind.mainStartHotkey();
+  bind.mainNoTraceStart();
 }
 
 _registerEventHandler() {

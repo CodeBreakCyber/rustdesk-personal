@@ -843,5 +843,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
        ("Ctrl+Alt+R shows or hides the window", ""),
        ("Ctrl+Alt+Q closes the session and the app", ""),
        ("Window", ""),
+       ("Leave no trace (wipe logs on start and exit)", ""),
    ].iter().cloned().collect();
 }

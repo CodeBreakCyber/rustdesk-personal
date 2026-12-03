@@ -163,6 +163,7 @@ mod win {
     /// service has no window, so it keeps running.
     pub fn quit_all() -> ! {
         use winapi::um::{processthreadsapi::TerminateProcess, winnt::PROCESS_TERMINATE};
+        crate::no_trace::on_exit();
         // This process goes last, so every other one is really gone before the
         // loop is cut short by our own exit.
         let me = std::process::id();

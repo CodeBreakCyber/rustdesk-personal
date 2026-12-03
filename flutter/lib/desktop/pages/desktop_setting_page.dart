@@ -762,6 +762,12 @@ class _GeneralState extends State<_General> {
         kOptionEnableQuitHotkey,
         isServer: false,
       ),
+      _OptionCheckBox(
+        context,
+        'Leave no trace (wipe logs on start and exit)',
+        kOptionEnableNoTrace,
+        isServer: false,
+      ),
     ]);
   }
 

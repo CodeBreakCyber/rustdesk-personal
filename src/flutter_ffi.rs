@@ -1027,6 +1027,11 @@ pub fn session_send_selected_session_id(session_id: SessionID, sid: String) {
     }
 }
 
+/// Wipes the logs when the client starts, if the "no trace" mode is on.
+pub fn main_no_trace_start() {
+    crate::no_trace::on_start();
+}
+
 /// Starts the global Ctrl+Alt+R listener that shows or hides the window.
 pub fn main_start_hotkey() {
     crate::hotkey::start();
