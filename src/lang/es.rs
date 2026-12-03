@@ -846,5 +846,6 @@ pub static ref T: std::collections::HashMap<&'static str, &'static str> =
         ("Leave no trace (wipe logs on start and exit)", "No dejar rastro (borrar logs al iniciar y al salir)"),
         ("Download and install the new version now?", "¿Descargar e instalar la nueva versión ahora?"),
         ("Download and install", "Descargar e instalar"),
+        ("Show the \"install at system level\" tip", "Mostrar el aviso de instalar a nivel del sistema"),
     ].iter().cloned().collect();
 }

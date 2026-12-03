@@ -226,6 +226,7 @@ const String kOptionAllowShowHotkey = "allow-show-hotkey";
 const String kOptionEnableWindowHotkey = "enable-window-hotkey";
 const String kOptionEnableQuitHotkey = "enable-quit-hotkey";
 const String kOptionEnableNoTrace = "enable-no-trace";
+const String kOptionEnableInstallTip = "enable-install-tip";
 const String kOptionHideToolbarVoiceCall = "hide-toolbar-voice-call";
 const String kOptionHideToolbarDisplaySettings =
     "hide-toolbar-display-settings";

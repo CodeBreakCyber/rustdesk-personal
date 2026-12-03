@@ -433,6 +433,7 @@ class _DesktopHomePageState extends State<DesktopHomePage>
         bind.mainIsInstalled() &&
         !bind.isOutgoingOnly() &&
         !mainGetBoolOptionSync(kOptionStopService) &&
+        mainGetLocalBoolOptionSync(kOptionEnableInstallTip) &&
         !bind.mainIsInstalledDaemon(prompt: false)) {
       return buildInstallCard("", "install_daemon_tip", "Install", () async {
         await rustDeskWinManager.closeAllSubWindows();

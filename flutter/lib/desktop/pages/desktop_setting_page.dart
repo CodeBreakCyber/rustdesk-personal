@@ -768,6 +768,12 @@ class _GeneralState extends State<_General> {
         kOptionEnableNoTrace,
         isServer: false,
       ),
+      _OptionCheckBox(
+        context,
+        'Show the "install at system level" tip',
+        kOptionEnableInstallTip,
+        isServer: false,
+      ),
     ]);
   }
 
