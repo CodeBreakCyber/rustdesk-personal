@@ -212,6 +212,23 @@ jobs:
           path: ./rustdesk-*-install.exe
           if-no-files-found: warn
 
+      - name: Build the installer (Inno Setup)
+        continue-on-error: true
+        shell: pwsh
+        run: |
+          choco install innosetup --no-progress -y | Out-Null
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { throw 'ISCC.exe not found' }
+          & $iscc 'res\personal.iss'
+          Get-ChildItem dist | Select-Object Name,Length | Format-Table
+
+      - name: Upload setup (Inno)
+        uses: actions/upload-artifact@v4
+        with:
+          name: rustdesk-windows-x64-setup
+          path: ./dist/*.exe
+          if-no-files-found: warn
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -221,4 +238,6 @@ jobs:
           $tag = "v$version.${{ github.run_number }}"
           $exe = Get-ChildItem -Filter 'rustdesk-*-install.exe' | Select-Object -First 1
           if (-not $exe) { throw 'installer not found' }
-          gh release create $tag $exe.FullName --title "RustDesk personal $version (build ${{ github.run_number }})" --notes "Personal build of commit ${{ github.sha }}."
+          # Nombre fijo: el cliente arma la URL de descarga a partir del tag.
+          Copy-Item $exe.FullName 'rustdesk-install.exe' -Force
+          gh release create $tag 'rustdesk-install.exe' --title "RustDesk personal $version (build ${{ github.run_number }})" --notes "Personal build of commit ${{ github.sha }}."

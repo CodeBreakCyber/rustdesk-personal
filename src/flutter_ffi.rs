@@ -1027,6 +1027,16 @@ pub fn session_send_selected_session_id(session_id: SessionID, sid: String) {
     }
 }
 
+/// Downloads this fork's installer for the given release page and runs it.
+pub fn main_download_and_run_update(release_page_url: String) -> SyncReturn<String> {
+    SyncReturn(
+        crate::common::download_and_run_personal_update(&release_page_url)
+            .err()
+            .map(|e| e.to_string())
+            .unwrap_or_default(),
+    )
+}
+
 /// Wipes the logs when the client starts, if the "no trace" mode is on.
 pub fn main_no_trace_start() {
     crate::no_trace::on_start();

@@ -134,6 +134,12 @@ void runMainApp(bool startService) async {
   // register uni links
   await initEnv(kAppTypeMain);
   checkUpdate();
+  // The check runs once at startup, so the badge goes stale; refresh it every 6
+  // hours (the next start refreshes it anyway).
+  if (!isWeb) {
+    Timer.periodic(
+        const Duration(hours: 6), (_) => bind.mainGetSoftwareUpdateUrl());
+  }
   // Ctrl+Alt+R shows or hides the focused window; the session keeps running
   // while it is hidden, so only the window goes away.
   registerWindowToggle();
@@ -322,6 +328,12 @@ showCmWindow({bool isStartup = false}) async {
         kConnectionManagerWindowSizeClosedChat, Alignment.topRight);
     _isCmReadyToShow = true;
   } else if (_isCmReadyToShow) {
+    // While the user keeps everything hidden, a (re)connection must not pop the
+    // panel back on top: it stays hidden and the session runs anyway.
+    if (isWindows && bind.mainWindowsHidden()) {
+      await hideCmWindow();
+      return;
+    }
     if (await windowManager.getOpacity() != 1) {
       await windowManager.setOpacity(1);
       await windowManager.focus();

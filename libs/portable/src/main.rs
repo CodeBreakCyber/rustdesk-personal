@@ -298,15 +298,21 @@ fn main() -> Result<(), String> {
 
     let mut ui = false;
     let reader = BinaryReader::new()?;
-    if let Some(exe) = setup(
-        reader,
-        None,
-        click_setup || args.contains(&"--silent-install".to_owned()),
-        &args,
-        &mut ui,
-    ) {
+    // A non-elevated process cannot write under Program Files. Rather than
+    // prompting for an administrator password, fall back to running the
+    // extracted copy (no service) when that happens.
+    #[cfg(windows)]
+    let install = (click_setup || args.contains(&"--silent-install".to_owned()))
+        && win::can_install_to_program_files();
+    #[cfg(not(windows))]
+    let install = click_setup || args.contains(&"--silent-install".to_owned());
+    if let Some(exe) = setup(reader, None, install, &args, &mut ui) {
         if click_setup {
-            args = vec!["--install".to_owned()];
+            args = if install {
+                vec!["--install".to_owned()]
+            } else {
+                Vec::new()
+            };
         } else if quick_support {
             args = vec!["--quick_support".to_owned()];
         }
@@ -348,6 +354,21 @@ mod win {
             )
         }
         .map_err(std::io::Error::other)
+    }
+
+    /// Whether this process can write the default install directory. A
+    /// non-elevated one cannot, and asking for an administrator password just to
+    /// install a per-user copy is worse than running the extracted copy.
+    pub(super) fn can_install_to_program_files() -> bool {
+        let base = std::env::var("ProgramFiles").unwrap_or_else(|_| "C:\\Program Files".to_owned());
+        let probe = std::path::Path::new(&base).join(format!("rustdesk-probe-{}", std::process::id()));
+        match std::fs::create_dir(&probe) {
+            Ok(()) => {
+                std::fs::remove_dir(&probe).ok();
+                true
+            }
+            Err(_) => false,
+        }
     }
 
     /// Stop a running RustDesk so the payload can overwrite its files.

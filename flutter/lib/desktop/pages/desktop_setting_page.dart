@@ -1725,8 +1725,9 @@ class _SafetyState extends State<_Safety> with AutomaticKeepAliveClientMixin {
     return ChangeNotifierProvider.value(
         value: gFFI.serverModel,
         child: Consumer<ServerModel>(builder: (context, model, child) {
-          final enableHideCm = model.approveMode == 'password' &&
-              model.verificationMethod == kUsePermanentPassword;
+          // Any kind of password works: temporary or permanent (see
+          // `hide_cm_default` in the core).
+          final enableHideCm = model.approveMode == 'password';
           onHideCmChanged(bool? b) {
             if (b != null) {
               bind.mainSetOption(

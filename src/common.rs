@@ -1050,6 +1050,45 @@ pub fn is_control_key(evt: &KeyEvent, key: &ControlKey) -> bool {
 }
 
 #[inline]
+/// This fork keeps the connection panel hidden when the session is approved
+/// with a password (temporary or permanent), unless the option says otherwise.
+/// Upstream gates the same behaviour behind Pro or a custom client.
+pub fn hide_cm_default() -> bool {
+    use hbb_common::password_security::{approve_mode, has_valid_password, ApproveMode};
+    approve_mode() == ApproveMode::Password
+        && has_valid_password()
+        && Config::get_option("allow-hide-cm") != "N"
+}
+
+/// This fork updates by running its own installer: the release page names the
+/// tag, and the asset is always `rustdesk-install.exe`.
+pub fn download_and_run_personal_update(page_url: &str) -> ResultType<()> {
+    let tag = page_url.rsplit('/').next().unwrap_or_default();
+    if tag.is_empty() {
+        bail!("Release URL has no tag: {page_url}");
+    }
+    let url = format!(
+        "{}/rustdesk-install.exe",
+        page_url.replace("/releases/tag/", "/releases/download/")
+    );
+    std::thread::spawn(move || allow_err!(do_download_and_run(&url)));
+    Ok(())
+}
+
+#[tokio::main(flavor = "current_thread")]
+async fn do_download_and_run(url: &str) -> ResultType<()> {
+    let client = create_http_client_async(TlsType::Rustls, false);
+    let resp = client.get(url).send().await?;
+    if !resp.status().is_success() {
+        bail!("Update download failed with HTTP {}", resp.status());
+    }
+    let bytes = resp.bytes().await?;
+    let path = std::env::temp_dir().join("rustdesk-install.exe");
+    std::fs::write(&path, &bytes)?;
+    std::process::Command::new(&path).spawn()?;
+    Ok(())
+}
+
 pub fn is_modifier(evt: &KeyEvent) -> bool {
     if let Some(key_event::Union::ControlKey(ck)) = evt.union {
         let v = ck.value();
