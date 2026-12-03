@@ -1050,14 +1050,17 @@ pub fn is_control_key(evt: &KeyEvent, key: &ControlKey) -> bool {
 }
 
 #[inline]
-/// This fork keeps the connection panel hidden when the session is approved
-/// with a password (temporary or permanent), unless the option says otherwise.
-/// Upstream gates the same behaviour behind Pro or a custom client.
+/// This fork lets the connection panel stay hidden with a password (the
+/// checkbox `allow-hide-cm`, off by default), which upstream only allows for Pro
+/// or a custom client.
 pub fn hide_cm_default() -> bool {
     use hbb_common::password_security::{approve_mode, has_valid_password, ApproveMode};
     approve_mode() == ApproveMode::Password
         && has_valid_password()
-        && Config::get_option("allow-hide-cm") != "N"
+        && hbb_common::config::option2bool(
+            "allow-hide-cm",
+            &Config::get_option("allow-hide-cm"),
+        )
 }
 
 /// This fork updates by running its own installer: the release page names the
